@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "FruitProduct": {
+      "title": "FruitProduct",
+      "description": "A daily fruit market product mirroring the Google Sheets Products table schema.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "fruitName": {
+          "type": "string",
+          "description": "Display name of the fruit."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Orchard", "Tropical", "Citrus", "Berries & Melons"],
+          "description": "Market category for storefront filtering."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Pricing unit label such as per kg or per dozen."
+        },
+        "dailyPrice": {
+          "type": "number",
+          "description": "Current daily price per unit."
+        },
+        "stockQty": {
+          "type": "integer",
+          "description": "Current available stock quantity."
+        },
+        "stockStatus": {
+          "type": "string",
+          "enum": ["IN_STOCK", "LOW_STOCK", "SOLD_OUT"],
+          "description": "Availability status badge."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Short freshness or harvest note."
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "Human-readable YYYY-MM-DD update date synced with Sheets."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "fruitName",
+        "category",
+        "unit",
+        "dailyPrice",
+        "stockQty",
+        "stockStatus",
+        "notes",
+        "lastUpdated",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "A customer fruit basket order submitted via Telegram or Email.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer contact phone number."
+        },
+        "fulfillmentType": {
+          "type": "string",
+          "enum": ["Market Pickup", "Local Delivery"],
+          "description": "Order fulfillment method."
+        },
+        "addressOrTime": {
+          "type": "string",
+          "description": "Delivery address or preferred market pickup time."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional customer ripening or packing preference."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Itemized summary of fruits and quantities ordered."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Estimated total order amount."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["Telegram", "Email"],
+          "description": "Free notification channel used to alert the market owner."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NEW", "READY", "COMPLETED"],
+          "description": "Order fulfillment workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when placed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "customerPhone",
+        "fulfillmentType",
+        "addressOrTime",
+        "notes",
+        "itemsSummary",
+        "totalAmount",
+        "channel",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MarketConfig": {
+      "title": "MarketConfig",
+      "description": "Owner settings for Google Sheets live sync and Email/Telegram order alerts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Display name of the fruit market."
+        },
+        "googleSheetUrl": {
+          "type": "string",
+          "description": "Google Sheets URL or Sheet ID for live CSV import."
+        },
+        "sheetTabName": {
+          "type": "string",
+          "description": "Sheet tab name containing the Products table."
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Market owner email address for order notifications."
+        },
+        "telegramUsername": {
+          "type": "string",
+          "description": "Market owner Telegram username without @."
+        },
+        "telegramBotToken": {
+          "type": "string",
+          "description": "Optional Telegram Bot API token for automated alerts."
+        },
+        "telegramChatId": {
+          "type": "string",
+          "description": "Optional Telegram chat ID for automated alerts."
+        },
+        "appsScriptWebhookUrl": {
+          "type": "string",
+          "description": "Optional Google Apps Script Web App URL for order logging."
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "description": "Human-readable label of last Google Sheets sync."
+        },
+        "currencySymbol": {
+          "type": "string",
+          "description": "Currency symbol displayed alongside daily prices."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "storeName",
+        "googleSheetUrl",
+        "sheetTabName",
+        "ownerEmail",
+        "telegramUsername",
+        "telegramBotToken",
+        "telegramChatId",
+        "appsScriptWebhookUrl",
+        "lastSyncedAt",
+        "currencySymbol",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/FruitProduct"
+      },
+      "description": "Owner-scoped daily fruit inventory synced in real time and importable from Google Sheets."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/CustomerOrder"
+      },
+      "description": "Owner-scoped customer fruit basket orders with terminal COMPLETED locking."
+    },
+    "/users/{userId}/config/{configId}": {
+      "schema": {
+        "$ref": "#/entities/MarketConfig"
+      },
+      "description": "Owner-scoped private market configuration document (configId = market)."
+    }
+  }
+}

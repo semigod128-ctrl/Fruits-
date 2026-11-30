@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">Orchard Fresh</string>
+
+    <!-- Navigation -->
+    <string name="nav_market">Market</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_manage">Manage</string>
+
+    <!-- Market Storefront -->
+    <string name="market_hero_eyebrow">DAILY HARVEST</string>
+    <string name="market_hero_title">Freshly Picked Today</string>
+    <string name="market_hero_subtitle">Live daily prices &amp; stock</string>
+    <string name="market_search_placeholder">Search apples, mangoes, berries…</string>
+    <string name="market_in_stock_only">In stock only</string>
+    <string name="market_sync_live">Sync Sheet</string>
+    <string name="market_add_to_cart">Add</string>
+    <string name="market_sold_out">Sold Out</string>
+    <string name="market_empty_title">No matching fruits</string>
+    <string name="market_empty_subtitle">Try clearing your search or category filter to see today\'s full harvest.</string>
+    <string name="market_view_cart_cta">View Cart</string>
+    <string name="cd_market_hero">Fresh seasonal fruit crate</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_decrease_qty">Decrease quantity</string>
+    <string name="cd_increase_qty">Increase quantity</string>
+    <string name="cd_remove_item">Remove item from cart</string>
+
+    <!-- Cart & Order -->
+    <string name="cart_title">Your Basket</string>
+    <string name="cart_empty_title">Your basket is empty</string>
+    <string name="cart_empty_subtitle">Browse today\'s fresh fruits and tap Add to start an order.</string>
+    <string name="cart_browse_cta">Browse Fruits</string>
+    <string name="cart_subtotal">Total Estimate</string>
+    <string name="cart_clear">Clear</string>
+    <string name="order_form_title">Order Details</string>
+    <string name="order_name_label">Your Name</string>
+    <string name="order_phone_label">Phone Number</string>
+    <string name="order_fulfillment_pickup">Market Pickup</string>
+    <string name="order_fulfillment_delivery">Local Delivery</string>
+    <string name="order_address_label">Delivery Address</string>
+    <string name="order_pickup_time_label">Preferred Pickup Time</string>
+    <string name="order_notes_label">Special Notes (optional)</string>
+    <string name="order_send_telegram">Order via Telegram</string>
+    <string name="order_send_email">Order via Email</string>
+    <string name="order_validation_error">Please enter your name and phone number first.</string>
+    <string name="order_confirmed_title">Order Logged</string>
+
+    <!-- Manage & Google Sheets -->
+    <string name="manage_title">Daily Operations</string>
+    <string name="manage_tab_inventory">Inventory</string>
+    <string name="manage_tab_sheets">Sheets DB</string>
+    <string name="manage_tab_orders">Orders</string>
+    <string name="manage_add_fruit">Add Fruit</string>
+    <string name="manage_edit_fruit">Edit Fruit</string>
+    <string name="manage_sheets_title">Google Sheets Database</string>
+    <string name="manage_sheets_url_label">Google Sheet URL or Sheet ID</string>
+    <string name="manage_sheets_tab_label">Sheet Tab Name (default: Products)</string>
+    <string name="manage_sheets_sync_btn">Pull Live from Google Sheets</string>
+    <string name="manage_sheets_export_btn">Copy Inventory CSV</string>
+    <string name="manage_sheets_schema_btn">View Schema &amp; Web Connector</string>
+    <string name="manage_notify_title">Free Order Notifications</string>
+    <string name="manage_owner_email_label">Owner Email Address</string>
+    <string name="manage_telegram_user_label">Telegram Username (without @)</string>
+    <string name="manage_telegram_token_label">Telegram Bot Token (optional, auto-send)</string>
+    <string name="manage_telegram_chat_label">Telegram Chat ID (optional)</string>
+    <string name="manage_webhook_label">Apps Script Web App URL (optional)</string>
+    <string name="manage_save_settings">Save Settings</string>
+    <string name="manage_orders_empty">No customer orders yet today.</string>
+</resources>

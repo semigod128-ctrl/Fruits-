@@ -1,0 +1,6 @@
+{
+  "name": "Orchard Fresh",
+  "description": "A daily-operated fresh fruit market app with organized customer shopping, live daily pricing, and an intuitive shopkeeper management dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

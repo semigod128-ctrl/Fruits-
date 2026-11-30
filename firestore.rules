@@ -1,0 +1,177 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+
+    function isValidProduct(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fruitName is string && data.fruitName.size() >= 1 && data.fruitName.size() <= 80 &&
+             data.category is string && data.category in ['Orchard', 'Tropical', 'Citrus', 'Berries & Melons'] &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+             data.dailyPrice is number && data.dailyPrice >= 0 && data.dailyPrice <= 100000 &&
+             data.stockQty is int && data.stockQty >= 0 && data.stockQty <= 100000 &&
+             data.stockStatus is string && data.stockStatus in ['IN_STOCK', 'LOW_STOCK', 'SOLD_OUT'] &&
+             data.notes is string && data.notes.size() <= 240 &&
+             data.lastUpdated is string && data.lastUpdated.size() <= 32 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+             data.customerPhone is string && data.customerPhone.size() >= 3 && data.customerPhone.size() <= 40 &&
+             data.fulfillmentType is string && data.fulfillmentType in ['Market Pickup', 'Local Delivery'] &&
+             data.addressOrTime is string && data.addressOrTime.size() <= 240 &&
+             data.notes is string && data.notes.size() <= 300 &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 1000 &&
+             data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 1000000 &&
+             data.channel is string && data.channel in ['Telegram', 'Email'] &&
+             data.status is string && data.status in ['NEW', 'READY', 'COMPLETED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMarketConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80 &&
+             data.googleSheetUrl is string && data.googleSheetUrl.size() <= 500 &&
+             data.sheetTabName is string && data.sheetTabName.size() >= 1 && data.sheetTabName.size() <= 64 &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 160 &&
+             data.telegramUsername is string && data.telegramUsername.size() <= 64 &&
+             data.telegramBotToken is string && data.telegramBotToken.size() <= 160 &&
+             data.telegramChatId is string && data.telegramChatId.size() <= 64 &&
+             data.appsScriptWebhookUrl is string && data.appsScriptWebhookUrl.size() <= 500 &&
+             data.lastSyncedAt is string && data.lastSyncedAt.size() <= 80 &&
+             data.currencySymbol is string && data.currencySymbol.size() >= 1 && data.currencySymbol.size() <= 6 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId}/products/{productId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(productId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'fruitName', 'category', 'unit', 'dailyPrice',
+                         'stockQty', 'stockStatus', 'notes', 'lastUpdated',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fruitName', 'category', 'unit', 'dailyPrice',
+                         'stockQty', 'stockStatus', 'notes', 'lastUpdated',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProduct(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       isValidProduct(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'fruitName', 'category', 'unit', 'dailyPrice',
+                         'stockQty', 'stockStatus', 'notes', 'lastUpdated', 'updatedAt'
+                       ]);
+    }
+
+    match /users/{userId}/orders/{orderId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(orderId);
+      allow delete: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       incoming().status == 'NEW' &&
+                       incoming().keys().hasAll([
+                         'userId', 'customerName', 'customerPhone', 'fulfillmentType',
+                         'addressOrTime', 'notes', 'itemsSummary', 'totalAmount',
+                         'channel', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'customerName', 'customerPhone', 'fulfillmentType',
+                         'addressOrTime', 'notes', 'itemsSummary', 'totalAmount',
+                         'channel', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidOrder(incoming(), userId);
+
+      // Action-based update with terminal state locking (COMPLETED is final)
+      allow update: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       existing().status != 'COMPLETED' &&
+                       (
+                         (existing().status == 'NEW' && incoming().status == 'READY') ||
+                         (existing().status == 'READY' && incoming().status == 'COMPLETED')
+                       ) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    match /users/{userId}/config/{configId} {
+      allow list: if false;
+      allow get: if isOwner(userId) && configId == 'market';
+      allow delete: if false;
+
+      allow create: if isOwner(userId) &&
+                       configId == 'market' &&
+                       incoming().keys().hasAll([
+                         'userId', 'storeName', 'googleSheetUrl', 'sheetTabName',
+                         'ownerEmail', 'telegramUsername', 'telegramBotToken',
+                         'telegramChatId', 'appsScriptWebhookUrl', 'lastSyncedAt',
+                         'currencySymbol', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'storeName', 'googleSheetUrl', 'sheetTabName',
+                         'ownerEmail', 'telegramUsername', 'telegramBotToken',
+                         'telegramChatId', 'appsScriptWebhookUrl', 'lastSyncedAt',
+                         'currencySymbol', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMarketConfig(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       configId == 'market' &&
+                       isValidMarketConfig(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'storeName', 'googleSheetUrl', 'sheetTabName',
+                         'ownerEmail', 'telegramUsername', 'telegramBotToken',
+                         'telegramChatId', 'appsScriptWebhookUrl', 'lastSyncedAt',
+                         'currencySymbol', 'updatedAt'
+                       ]);
+    }
+  }
+}
